@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Gift for You 🎁</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      background: linear-gradient(to right, lightblue, lightpink);
+      font-family: Arial, sans-serif;
+      text-align: center;
+      padding-top: 80px;
+      overflow-x: hidden;
+    }
+
+    h1 {
+      color: midnightblue;
+      font-size: 6vw;
+      margin-bottom: 40px;
+    }
+
+    .gift-box {
+      position: relative;
+      width: 40vw;
+      max-width: 200px;
+      height: 40vw;
+      max-height: 200px;
+      background: maroon;
+      margin: 0 auto;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: transform 0.5s ease;
+      z-index: 10;
+    }
+
+    .gift-box:hover {
+      transform: scale(1.05);
+    }
+
+    .lid {
+      position: absolute;
+      width: 100%;
+      height: 20%;
+      background: #c0392b;
+      top: -20%;
+      left: 0;
+      border-radius: 10px 10px 0 0;
+      transition: top 0.4s ease;
+    }
+
+    .message {
+      display: none;
+      font-size: 4.5vw;
+      margin-top: 30px;
+      color: #000000;
+      padding: 0 15px;
+      z-index: 10;
+      position: relative;
+    }
+
+    .opened .lid {
+      top: -60%;
+    }
+
+    .opened + .message {
+      display: block;
+      animation: fadeIn 2s ease-in;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .balloon {
+      position: absolute;
+      bottom: -100px;
+      width: 30px;
+      height: 45px;
+      background-color: red;
+      border-radius: 50%;
+      animation: float 5s linear infinite;
+      z-index: 1;
+    }
+
+    .balloon::after {
+      content: '';
+      position: absolute;
+      bottom: -15px;
+      left: 50%;
+      width: 2px;
+      height: 15px;
+      background: black;
+      transform: translateX(-50%);
+    }
+
+    @keyframes float {
+      0% {
+        transform: translateY(0);
+        opacity: 1;
+      }
+      100% {
+        transform: translateY(-100vh);
+        opacity: 0;
+      }
+    }
+
+    canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      pointer-events: none;
+      width: 100%;
+      height: 100%;
+      z-index: 5;
+    }
+
+    @media (min-width: 600px) {
+      h1 {
+        font-size: 32px;
+      }
+
+      .message {
+        font-size: 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Tap the Gift 🎁</h1>
+
+  <div class="gift-box" onclick="openGift(this)">
+    <div class="lid"></div>
+  </div>
+
+  <div class="message">🎉 Surprise! You're amazing. I'm really proud of you., <strong>[Hareem]</strong>! 💖</div>
+
+  <div id="balloons"></div>
+  <canvas id="confetti"></canvas>
+  <audio id="popSound" src="https://www.soundjay.com/buttons/sounds/button-16.mp3" preload="auto"></audio>
+
+  <script>
+    function openGift(box) {
+      box.classList.toggle("opened");
+      document.getElementById("popSound").play();
+      launchBalloons();
+      launchConfetti();
+    }
+
+    function launchBalloons() {
+      const balloonContainer = document.getElementById("balloons");
+      balloonContainer.innerHTML = ''; // clear existing
+
+      const colors = ['red', 'blue', 'green', 'orange', 'purple', 'pink'];
+
+      for (let i = 0; i < 15; i++) {
+        const b = document.createElement("div");
+        b.classList.add("balloon");
+        b.style.left = Math.random() * 100 + "vw";
+        b.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+        b.style.animationDuration = (3 + Math.random() * 3) + "s";
+        balloonContainer.appendChild(b);
+      }
+
+      // Remove after float up
+      setTimeout(() => {
+        balloonContainer.innerHTML = '';
+      }, 7000);
+    }
+
+    function launchConfetti() {
+      const canvas = document.getElementById("confetti");
+      const ctx = canvas.getContext("2d");
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      const pieces = [];
+      const colors = ['#ff6f61', '#fcd5ce', '#ffc107', '#8e44ad', '#3498db'];
+
+      for (let i = 0; i < 150; i++) {
+        pieces.push({
+          x: Math.random() * canvas.width,
+          y: Math.random() * -canvas.height,
+          size: Math.random() * 8 + 4,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          speedY: Math.random() * 5 + 2,
+          speedX: (Math.random() - 0.5) * 2,
+          angle: Math.random() * 360,
+        });
+      }
+
+      let animationFrame;
+
+      function drawConfetti() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        for (let p of pieces) {
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+          ctx.fill();
+
+          p.y += p.speedY;
+          p.x += p.speedX;
+
+          if (p.y > canvas.height) p.y = 0;
+          if (p.x > canvas.width) p.x = 0;
+          if (p.x < 0) p.x = canvas.width;
+        }
+        animationFrame = requestAnimationFrame(drawConfetti);
+      }
+
+      drawConfetti();
+
+      setTimeout(() => {
+        cancelAnimationFrame(animationFrame);
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }, 5000);
+    }
+  </script>
+
+</body>
+</html>
